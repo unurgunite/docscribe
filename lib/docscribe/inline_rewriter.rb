@@ -873,7 +873,7 @@ module Docscribe
       # @param [Docscribe::Types::ProviderChain, nil] signature_provider RBS signature provider
       # @param [Docscribe::Types::RBS::Provider, nil] core_rbs_provider optional externally-provided core RBS provider
       # @param [Docscribe::InlineRewriter::methodOverride, nil] method_override the raw override data
-      # @return [Hash<Symbol, Object>]
+      # @return [Hash<Symbol, ::Object>]
       def build_method_insertion_params(insertion, config, signature_provider, core_rbs_provider, method_override)
         override = extract_method_override!(method_override)
         effective = build_effective_params(insertion, config: config, signature_provider: signature_provider,
@@ -1126,7 +1126,7 @@ module Docscribe
       #
       # @private
       # @param [Hash<Symbol, Object>] options the full options hash to filter
-      # @return [Hash<Symbol, Object>]
+      # @return [Hash<Symbol, ::Object>]
       def filter_doc_params(options)
         options.reject { |k, _| %i[rewriter buffer insertion anchor_bol_range info changes file strategy].include?(k) }
       end
@@ -1176,7 +1176,7 @@ module Docscribe
       # @private
       # @param [Docscribe::InlineRewriter::docInfo] info parsed doc info from method_doc_comment_info
       # @param [Array<String>] missing_lines generated missing lines
-      # @return [Hash<Symbol, Object>] filter for existing entries
+      # @return [Hash<Symbol, ::Object>] filter for existing entries
       def filter_for_missing(info, missing_lines)
         filter = {} #: Hash[Symbol, untyped]
         doc_lines = Array(info[:doc_lines]) #: Array[String]
@@ -1283,7 +1283,7 @@ module Docscribe
 
       # @private
       # @param [Hash<Symbol, Object>] reason
-      # @return [Hash<Symbol, Object>]
+      # @return [Hash<Symbol, ::Object>]
       def extra_for_reason(reason)
         extra = (reason[:extra] || {}).dup
         extra[:source] = reason[:source] if reason[:source]

@@ -289,7 +289,9 @@ module Docscribe
         # @param [Boolean] collapse_object_generics whether to collapse generics when all inner types are Object
         # @return [String]
         def format_named(type, collapse_generics:, collapse_object_generics:)
-          name = type.name.to_s.delete_prefix('::')
+          name = type.name.to_s
+          # Bare `Object` means "untyped" in YARD, so keep `::Object` distinct from it.
+          name = name.delete_prefix('::') unless name == '::Object'
           args = type.respond_to?(:args) ? type.args : [] #: Array[untyped]
 
           if args && !args.empty?

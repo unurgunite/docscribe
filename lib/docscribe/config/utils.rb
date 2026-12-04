@@ -90,7 +90,7 @@ module Docscribe
     #
     # @private
     # @param [Hash<Object, Object>] hash the hash to normalize
-    # @return [Hash<String, Object>]
+    # @return [Hash<String, ::Object>]
     def stringify_keys(hash)
       hash.each_with_object({}) do |(key, value), out|
         out[key.to_s] = value.is_a?(Hash) ? stringify_keys(value) : value
@@ -103,8 +103,8 @@ module Docscribe
     #
     # @private
     # @param [Hash<Object, Object>] hash1 base hash
-    # @param [Hash<Object, Object>, nil] hash2 override hash
-    # @return [Hash<Object, Object>]
+    # @param [Hash<::Object, ::Object>, nil] hash2 override hash
+    # @return [Hash<::Object, ::Object>]
     def deep_merge(hash1, hash2)
       return hash1 unless hash2
 
