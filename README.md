@@ -1511,6 +1511,9 @@ Return values:
 - Generic compatibility is structural, not textual: `Hash` matches `Hash<Symbol, Config>`, `Array` matches
   `Array<String>`, `String?` equals `String, nil` and `String|nil`, and `String` is accepted where `Object` is
   expected. YARD `[]` and RBS `<>` (plus `untyped`/`Object`) are normalized before comparison.
+- **Intersection types.** RBS `A & B` (and Sorbet `T.all(A, B)`) is emitted verbatim as `A & B`. YARD has no
+  intersection syntax, so such a type will not parse in YARD-aware tools. Docscribe keeps it as-is rather than
+  guessing a lossy alternative.
 - `void` understands Ruby idioms: initializers and `setup` may return `Hash`/`self`/`Boolean`, predicates
   (`valid?`) may return `Boolean`.
 - One crashing method never blanks the whole file: the error goes to stderr (`Docscribe: skipping method foo ...`)
