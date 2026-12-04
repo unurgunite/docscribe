@@ -167,7 +167,7 @@ module Docscribe
       # @param [Docscribe::InlineRewriter::DocBuilder::setup] setup method setup hash with name, normal_type, scope, visibility
       # @param [Docscribe::Config] config Docscribe configuration object
       # @param [Hash<Symbol, Object>] opts additional options including
-      # @return [(Hash<String, String>, nil, Array<String>, nil, Array<String>)]
+      # @return [(Hash<String, String> | nil, Array<String> | nil, Array<String>)]
       def build_param_and_raise_info(setup, config, opts)
         pt = opts[:param_types] || build_param_types_from_node(setup[:node], external_sig: setup[:external_sig],
                                                                              config: config)
@@ -623,7 +623,7 @@ module Docscribe
       #
       # @note module_function: defines #parse_return_rest (visibility: private)
       # @param [String] rest remaining tag content
-      # @return [(String, String, nil), nil]
+      # @return [(String, String | nil), nil]
       def parse_return_rest(rest)
         return unless rest[0] == '['
 
@@ -733,7 +733,7 @@ module Docscribe
       # @note module_function: defines #extract_raise_types_from_line (visibility: private)
       # @param [String] line a `@raise` doc line
       # @raise [StandardError]
-      # @return [Array<String, nil>]
+      # @return [Array<String | nil>]
       # @return [Array] if StandardError
       def extract_raise_types_from_line(line)
         return [] unless line.match?(/^\s*#\s*@raise\b/)
