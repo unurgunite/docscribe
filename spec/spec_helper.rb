@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'bundler/setup'
+require 'ice_age'
 $LOAD_PATH.unshift(File.expand_path('../lib', __dir__))
 require 'docscribe'
 Dir['./spec/support/**/*.rb'].sort.each { |file| require file }
