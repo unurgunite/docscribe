@@ -116,7 +116,7 @@ module Docscribe
       #
       # @note module_function: defines #build_option_parser (visibility: private)
       # @param [Hash<Symbol, Object>] options mutable parsed options hash
-      # @param [Hash<Symbol, Symbol, nil>] autocorrect mutable container for autocorrect mode
+      # @param [Hash<Symbol, Symbol | nil>] autocorrect mutable container for autocorrect mode
       # @return [OptionParser]
       def build_option_parser(options, autocorrect)
         OptionParser.new do |opts|
@@ -134,7 +134,7 @@ module Docscribe
       #
       # @note module_function: defines #define_autocorrect_options (visibility: private)
       # @param [OptionParser] opts the option parser to configure
-      # @param [Hash<Symbol, Symbol, nil>] autocorrect mutable container for autocorrect mode (:safe, :aggressive, nil)
+      # @param [Hash<Symbol, Symbol | nil>] autocorrect mutable container for autocorrect mode (:safe, :aggressive, nil)
       # @return [void]
       def define_autocorrect_options(opts, autocorrect)
         opts.on('-a', '--autocorrect', 'Apply safe doc updates in place') do

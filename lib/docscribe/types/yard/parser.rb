@@ -154,26 +154,51 @@ module Docscribe
         def parse_tuple
           close = peek == '[' ? ']' : ')'
           @i += 1
-          types = [] #: Array[untyped]
-          while peek && peek != close
-            types << parse_tuple_element
-            @i += 1 and skip_space if peek == ','
-          end
+          types = parse_tuple_types(close)
           @i += 1 if peek == close
           Tuple.new(types: types)
+        end
+
+        # Parse tuple elements until the closing bracket.
+        #
+        # @private
+        # @param [String] close closing bracket
+        # @return [Array<Docscribe::Types::Yard::node>]
+        def parse_tuple_types(close)
+          types = [] #: Array[untyped]
+          while peek && peek != close
+            before = @i
+            types << parse_tuple_element
+            @i += 1 and skip_space if peek == ','
+            break if @i == before # no progress: unparsable input
+          end
+          types
         end
 
         # @private
         # @return [Docscribe::Types::Yard::node]
         def parse_tuple_element
-          type = parse_intersection
+          types = [parse_intersection]
           skip_space
-          if peek == '?'
+          while peek == '|'
             @i += 1
-            Optional.new(type: type)
-          else
-            type
+            skip_space
+            types << parse_intersection
+            skip_space
           end
+          with_optional(types.size == 1 ? types.first : Union.new(types: types))
+        end
+
+        # Wrap a tuple element in Optional when it is followed by `?`.
+        #
+        # @private
+        # @param [Docscribe::Types::Yard::node] type the parsed tuple element
+        # @return [Docscribe::Types::Yard::node]
+        def with_optional(type)
+          return type unless peek == '?'
+
+          @i += 1
+          Optional.new(type: type)
         end
 
         # @private

@@ -45,7 +45,7 @@ module Docscribe
     #
     # @param [Parser::AST::Node] ast parsed AST root node
     # @param [Parser::Source::Buffer] buffer source buffer for AST
-    # @return [Array<Hash<Symbol, Object>>]
+    # @return [Array<Hash<Symbol, ::Object>>]
     def self.run_collector_plugins(ast, buffer)
       Registry.collector_entries.flat_map { |entry| process_single_plugin_result(entry, ast, buffer) }
     end
@@ -58,7 +58,7 @@ module Docscribe
     # @param [Parser::AST::Node] ast parsed AST root node
     # @param [Parser::Source::Buffer] buffer source buffer for AST
     # @raise [StandardError]
-    # @return [Array<Hash<Symbol, Object>>]
+    # @return [Array<Hash<Symbol, ::Object>>]
     # @return [Array] if StandardError
     def self.process_single_plugin_result(entry, ast, buffer)
       plugin = entry.plugin
@@ -74,7 +74,7 @@ module Docscribe
     # @param [Array<Hash<Symbol, Object>>] results collector plugin results to process
     # @param [Docscribe::Plugin::Registry::Entry] entry registry entry with priority and order metadata
     # @param [Object] plugin the collector plugin instance
-    # @return [Array<Hash<Symbol, Object>>]
+    # @return [Array<Hash<Symbol, ::Object>>]
     def self.process_plugin_insertions(results, entry, plugin)
       results.map do |insertion|
         next nil unless valid_plugin_result?(insertion, plugin)

@@ -268,7 +268,7 @@ module Docscribe
       # @param [Integer, Float?] timeout
       # @raise [Timeout::Error]
       # @raise [StandardError]
-      # @return [Hash<String, Object>]
+      # @return [Hash<String, ::Object>]
       # @return [Hash] if Timeout::Error
       # @return [Hash] if StandardError
       def process_file_in_batch(file, strategy, timeout = nil)
@@ -288,7 +288,7 @@ module Docscribe
       # @private
       # @param [String] file
       # @param [Symbol] strategy
-      # @return [Hash<String, Object>]
+      # @return [Hash<String, ::Object>]
       def run_rewrite(file, strategy)
         src, result = rewrite_file(file, strategy)
         changes = result[:changes].map { |c| c.transform_keys(&:to_s) }
@@ -296,7 +296,7 @@ module Docscribe
       end
 
       # @private
-      # @param [Hash<String, Object>?] overrides
+      # @param [Hash<String, ::Object>?] overrides
       # @return [void]
       def apply_cli_overrides(overrides) # rubocop:disable SortedMethodsByCall/Waterfall
         @config_mutex.synchronize do
@@ -340,7 +340,7 @@ module Docscribe
       # @param [String] file
       # @param [Symbol] strategy
       # @raise [StandardError]
-      # @return [(String, Hash<Symbol, String, Array<Hash<Symbol, Object>>>)]
+      # @return [(String, Hash<Symbol, String, Array<Hash<Symbol, ::Object>>>)]
       def rewrite_file(file, strategy)
         @cache_mutex.synchronize do
           config = @effective_config || @config or raise 'Docscribe: config not loaded'
@@ -367,10 +367,10 @@ module Docscribe
       end
 
       # @private
-      # @param [Array<String, Symbol>] key
+      # @param [Array<String | Symbol>] key
       # @param [Time] mtime
       # @param [String] sig_hash
-      # @return [(String, Hash<Symbol, String, Array<Hash<Symbol, Object>>>)?]
+      # @return [(String, Hash<Symbol, String, Array<Hash<Symbol, ::Object>>>)?]
       def cached_result(key, mtime, sig_hash)
         hit = @file_cache[key]
         return nil unless hit && hit[:mtime] == mtime && hit[:sig_hash] == sig_hash
@@ -396,9 +396,9 @@ module Docscribe
       # @param [String] file
       # @param [Symbol] strategy
       # @param [Docscribe::Config] config effective or base config
-      # @param [Array<String, Symbol>] key cache key
+      # @param [Array<String | Symbol>] key cache key
       # @param [Time] mtime file modification time
-      # @return [(String, Hash<Symbol, String, Array<Hash<Symbol, Object>>>)]
+      # @return [(String, Hash<Symbol, String, Array<Hash<Symbol, ::Object>>>)]
       def rewrite_and_cache(file, strategy, config, key, mtime)
         src = File.read(file)
         rbs = config.respond_to?(:core_rbs_provider) ? config.core_rbs_provider : nil
@@ -551,7 +551,7 @@ module Docscribe
       # @param [Exception] exception
       # @param [String?] _method_name
       # @param [Hash<String, Object>] params
-      # @return [(Integer, String, Hash<Symbol, Object, nil>, nil)]
+      # @return [(Integer, String, Hash<Symbol, ::Object | nil> | nil)]
       def classify_error(exception, _method_name = nil, params = {})
         if exception.is_a?(LoadError) || exception.is_a?(Gem::LoadError)
           classify_gem_error(exception)
@@ -581,7 +581,7 @@ module Docscribe
 
       # @private
       # @param [Exception] exception
-      # @return [(Integer, String, Hash<Symbol, String, nil>)]
+      # @return [(Integer, String, Hash<Symbol, String | nil>)]
       def classify_gem_error(exception)
         data = { gem: nil }
         data[:gem] = exception.path if exception.respond_to?(:path) && exception.path
@@ -591,7 +591,7 @@ module Docscribe
       # @private
       # @param [Exception] exception
       # @param [Hash<String, Object>] params
-      # @return [(Integer, String, Hash<Symbol, Object>)]
+      # @return [(Integer, String, Hash<Symbol, ::Object>)]
       def classify_syntax_err(exception, params)
         file = (params['file'] if params.is_a?(Hash)).to_s
         line = if exception.respond_to?(:line)
@@ -606,7 +606,7 @@ module Docscribe
       # @private
       # @param [Exception] exception
       # @param [Hash<String, Object>] params
-      # @return [(Integer, String, Hash<Symbol, Object>)]
+      # @return [(Integer, String, Hash<Symbol, ::Object>)]
       def classify_timeout_err(exception, params)
         file = (params['file'] if params.is_a?(Hash)).to_s
         data = { timeout: @idle_timeout || 30, file: file }
@@ -615,7 +615,7 @@ module Docscribe
 
       # @private
       # @param [Exception] exception
-      # @return [(Integer, String, Hash<Symbol, Object>)]
+      # @return [(Integer, String, Hash<Symbol, ::Object>)]
       def classify_internal_err(exception)
         backtrace = exception.backtrace&.first(5) || []
         data = { backtrace: backtrace }
@@ -659,7 +659,7 @@ module Docscribe
       # @param [String, Integer, nil] id
       # @param [Integer] code
       # @param [String] message
-      # @param [Hash<Symbol, Object>?] data optional structured error data
+      # @param [Hash<Symbol, ::Object>?] data optional structured error data
       # @return [void]
       def send_error(client, id, code, message, data = nil)
         error = { code: code, message: message }

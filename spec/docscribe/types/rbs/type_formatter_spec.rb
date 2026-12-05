@@ -96,9 +96,46 @@ RSpec.describe 'Docscribe::Types::RBS::TypeFormatter' do
         expect(yard(type)).to eq('String & Integer')
       end
 
+      it 'uses | for a union inside generic args so arity survives' do
+        expect(yard(parse_rbs_type('Array[String | Integer]'))).to eq('Array<String | Integer>')
+      end
+
+      it 'uses | for unions on both generic levels' do
+        expect(yard(parse_rbs_type('Hash[Symbol | String, String | Integer]')))
+          .to eq('Hash<Symbol | String, String | Integer>')
+      end
+
+      it 'keeps a union of nil inside generic args' do
+        expect(yard(parse_rbs_type('Array[String | nil]'))).to eq('Array<String | nil>')
+      end
+
+      it 'keeps a tuple inside generic args without turning it into extra params' do
+        expect(yard(parse_rbs_type('Array[(String | Integer)]'))).to eq('Array<String | Integer>')
+      end
+
+      it 'keeps top-level unions comma-separated' do
+        expect(yard(parse_rbs_type('String | Integer'))).to eq('String, Integer')
+      end
+
       it 'formats Variable' do
         type = RBS::Types::Variable.new(name: :Elem, location: nil)
         expect(yard(type)).to eq('Elem')
+      end
+
+      it 'keeps absolute ::Object distinct from untyped' do
+        object_type = RBS::Types::ClassInstance.new(name: type_name('::Object'), args: [], location: nil)
+        expect(yard(object_type)).to eq('::Object')
+      end
+
+      it 'renders absolute ::Object inside a generic' do
+        object_type = RBS::Types::ClassInstance.new(name: type_name('::Object'), args: [], location: nil)
+        type = RBS::Types::ClassInstance.new(name: type_name('::Array'), args: [object_type], location: nil)
+        expect(yard(type)).to eq('Array<::Object>')
+      end
+
+      it 'still strips :: from other absolute class names' do
+        integer = RBS::Types::ClassInstance.new(name: type_name('::Integer'), args: [], location: nil)
+        expect(yard(integer)).to eq('Integer')
       end
 
       it 'formats Proc' do
