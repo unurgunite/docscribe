@@ -1,3 +1,40 @@
+## 1.7.1
+
+### Fixed
+
+- **A union inside generic arguments was rendered with commas.** Generic arguments are comma-separated in YARD,
+  so a union member silently became extra arity: `Array[String | Integer]` was written as
+  `Array<String, Integer>`, `Hash[Symbol, String | Integer]` as `Hash<Symbol, String, Integer>`, and
+  `Array[String | nil]` as `Array<String, nil>`. Unions inside generic arguments, tuple members, record values
+  and intersection members now render with ` | `, which the YARD parser reads back correctly. Top-level unions
+  keep the comma syntax, the only union form YARD understands. The old output also corrupted docscribe's own
+  `@param`/`@return` tags (four-arity `Hash<Symbol, Boolean, String, nil>` instead of
+  `Hash<Symbol, Boolean | String | nil>`); those lines are repaired in this release.
+- **`::Object` in an RBS signature collapsed into `Object`.** The formatter stripped the leading `::` from every
+  name, so an absolute `::Object` and RBS `untyped` both came out as the bare `Object`, which YARD reads as
+  untyped — a `::Object` signature round-tripped to `untyped`. `::Object` is now preserved verbatim while every
+  other absolute name (`::Integer`, `::String`) still loses the prefix. Note that RBS resolves relative names to
+  absolute before formatting, so a signature written as `Hash[String, Object]` now renders as
+  `Hash<String, ::Object>`.
+- **Infinite loop when parsing a union inside a tuple member.** `parse_tuple_element` only parsed an
+  intersection, which never consumes `|`, so `parse_tuple` never advanced and spun forever on types such as
+  `(String | nil, Parser::AST::Node | nil)`. Tuple elements now parse as a `|`-separated union of intersections,
+  and a no-progress guard makes unparsable input return a tuple instead of hanging. A trailing `?` after an
+  intersection inside a tuple (`(A & B)?`) still produces an optional.
+
+### Changed
+
+- **README documents the intersection-type limitation.** RBS `A & B` and Sorbet `T.all(A, B)` are emitted
+  verbatim; YARD has no intersection syntax, so such a type will not parse in YARD-aware tools. Docscribe keeps
+  it as-is rather than guessing a lossy alternative.
+- **`Layout/LineLength` raised from 206 to 208** to fit one single-line `@return` that cannot be reformatted.
+
+### Known limitations
+
+- An optional union, `(String | Integer)?`, still renders as `(String, Integer)?`. YARD parses a leading `(` as a
+  tuple, so parenthesising the union would silently turn it into an optional *tuple* — an imprecise arity is the
+  lesser defect.
+
 ## 1.7.0
 
 ### Changed
