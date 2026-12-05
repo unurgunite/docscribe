@@ -96,6 +96,27 @@ RSpec.describe 'Docscribe::Types::RBS::TypeFormatter' do
         expect(yard(type)).to eq('String & Integer')
       end
 
+      it 'uses | for a union inside generic args so arity survives' do
+        expect(yard(parse_rbs_type('Array[String | Integer]'))).to eq('Array<String | Integer>')
+      end
+
+      it 'uses | for unions on both generic levels' do
+        expect(yard(parse_rbs_type('Hash[Symbol | String, String | Integer]')))
+          .to eq('Hash<Symbol | String, String | Integer>')
+      end
+
+      it 'keeps a union of nil inside generic args' do
+        expect(yard(parse_rbs_type('Array[String | nil]'))).to eq('Array<String | nil>')
+      end
+
+      it 'keeps a tuple inside generic args without turning it into extra params' do
+        expect(yard(parse_rbs_type('Array[(String | Integer)]'))).to eq('Array<String | Integer>')
+      end
+
+      it 'keeps top-level unions comma-separated' do
+        expect(yard(parse_rbs_type('String | Integer'))).to eq('String, Integer')
+      end
+
       it 'formats Variable' do
         type = RBS::Types::Variable.new(name: :Elem, location: nil)
         expect(yard(type)).to eq('Elem')

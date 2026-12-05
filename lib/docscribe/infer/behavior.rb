@@ -10,7 +10,7 @@ module Docscribe
       class << self
         # @param [Parser::AST::Node, nil] body
         # @param [Symbol?] method_name
-        # @return [Hash<Symbol, Boolean, String, nil>]
+        # @return [Hash<Symbol, Boolean | String | nil>]
         def analyze(body, method_name)
           result = default_result(method_name)
 
@@ -21,7 +21,7 @@ module Docscribe
         end
 
         # @param [Symbol?] method_name
-        # @return [Hash<Symbol, Boolean, String, nil>]
+        # @return [Hash<Symbol, Boolean | String | nil>]
         def default_result(method_name)
           {
             predicate: method_name&.to_s&.end_with?('?') || false,
@@ -33,7 +33,7 @@ module Docscribe
           }
         end
 
-        # @param [Hash<Symbol, Boolean, String, nil>] analysis
+        # @param [Hash<Symbol, Boolean | String | nil>] analysis
         # @param [Symbol?] _method_name
         # @return [String?]
         def infer_description(analysis, _method_name)
@@ -52,7 +52,7 @@ module Docscribe
 
         # @private
         # @param [Parser::AST::Node] node
-        # @param [Hash<Symbol, Boolean, String, nil>] result
+        # @param [Hash<Symbol, Boolean | String | nil>] result
         # @return [void]
         def analyze_body(node, result)
           case node.type
@@ -69,7 +69,7 @@ module Docscribe
 
         # @private
         # @param [Parser::AST::Node] node
-        # @param [Hash<Symbol, Boolean, String, nil>] result
+        # @param [Hash<Symbol, Boolean | String | nil>] result
         # @return [void]
         def recurse_children(node, result)
           node.children.each do |child|
@@ -79,7 +79,7 @@ module Docscribe
 
         # @private
         # @param [Parser::AST::Node] node
-        # @param [Hash<Symbol, Boolean, String, nil>] result
+        # @param [Hash<Symbol, Boolean | String | nil>] result
         # @return [void]
         def analyze_send(node, result)
           _receiver, method_name = *node

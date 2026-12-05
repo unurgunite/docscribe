@@ -16,17 +16,18 @@ module Docscribe
         # @param [Docscribe::Types::RBS::TypeFormatter::rbs_type, nil] type the RBS type object to convert
         # @param [Boolean] collapse_generics whether to omit generic type arguments
         # @param [Boolean] collapse_object_generics whether to collapse generics when all inner types are Object
+        # @param [Boolean] in_group whether the result lands inside a comma-separated group (generic args, tuple)
         # @return [String]
-        def to_yard(type, collapse_generics: false, collapse_object_generics: false)
+        def to_yard(type, collapse_generics: false, collapse_object_generics: false, in_group: false)
           return 'Object' unless type
 
-          handler = to_yard_formatters.find { |klass, _| type.is_a?(klass) }
-          return handler.last.call(type, cg: collapse_generics, cog: collapse_object_generics) if handler
+          if (handler = to_yard_formatters.find { |klass, _| type.is_a?(klass) })
+            return handler.last.call(type, cg: collapse_generics, cog: collapse_object_generics, ig: in_group)
+          end
 
           if named_type?(type)
             return format_named(type, # steep:ignore
-                                collapse_generics: collapse_generics,
-                                collapse_object_generics: collapse_object_generics)
+                                collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics)
           end
 
           fallback_string(type)
@@ -84,15 +85,15 @@ module Docscribe
             ::RBS::Types::Bases::Bool => ->(_, **) { format_bool },
             ::RBS::Types::Bases::Void => ->(_, **) { format_void },
             ::RBS::Types::Bases::Nil => ->(_, **) { format_nil },
-            ::RBS::Types::Optional => lambda { |t, cg:, cog:|
-              format_optional(t, collapse_generics: cg, collapse_object_generics: cog)
+            ::RBS::Types::Optional => lambda { |t, cg:, cog:, ig:|
+              format_optional(t, collapse_generics: cg, collapse_object_generics: cog, in_group: ig)
             },
-            ::RBS::Types::Union => lambda { |t, cg:, cog:|
-              format_union(t, collapse_generics: cg, collapse_object_generics: cog)
+            ::RBS::Types::Union => lambda { |t, cg:, cog:, ig:|
+              format_union(t, collapse_generics: cg, collapse_object_generics: cog, in_group: ig)
             },
             ::RBS::Types::Literal => ->(t, **) { format_literal(t.literal) },
             ::RBS::Types::Proc => ->(_, **) { format_proc },
-            ::RBS::Types::Tuple => lambda { |t, cg:, cog:|
+            ::RBS::Types::Tuple => lambda { |t, cg:, cog:, **|
               format_tuple(t, collapse_generics: cg, collapse_object_generics: cog)
             },
             ::RBS::Types::Bases::Top => ->(_, **) { format_top },
@@ -101,10 +102,12 @@ module Docscribe
             ::RBS::Types::Bases::Instance => ->(_, **) { format_instance },
             ::RBS::Types::Bases::Class => ->(_, **) { format_class_type },
             ::RBS::Types::Variable => ->(t, **) { format_variable(t) },
-            ::RBS::Types::Record => lambda { |t, cg:, cog:|
+            ::RBS::Types::Record => lambda { |t, cg:, cog:, **|
               format_record(t, collapse_generics: cg, collapse_object_generics: cog)
             },
-            ::RBS::Types::Intersection => ->(t, cg:, cog:) { format_intersection(t, collapse_generics: cg, collapse_object_generics: cog) }
+            ::RBS::Types::Intersection => lambda { |t, cg:, cog:, **|
+              format_intersection(t, collapse_generics: cg, collapse_object_generics: cog)
+            }
           }.freeze
         end
 
@@ -146,10 +149,12 @@ module Docscribe
         # @param [RBS::Types::Optional] type the optional type to format
         # @param [Boolean] collapse_generics whether to omit generic type arguments
         # @param [Boolean] collapse_object_generics collapse Object generics flag
+        # @param [Boolean] in_group whether the result lands inside a comma-separated group
         # @return [String]
-        def format_optional(type, collapse_generics:, collapse_object_generics:)
-          "#{to_yard(type.type, collapse_generics: collapse_generics,
-                                collapse_object_generics: collapse_object_generics)}?"
+        def format_optional(type, collapse_generics:, collapse_object_generics:, in_group: false)
+          inner = to_yard(type.type, collapse_generics: collapse_generics,
+                                     collapse_object_generics: collapse_object_generics, in_group: in_group)
+          "#{inner}?"
         end
 
         # Map a Ruby literal value to its corresponding YARD type name.
@@ -185,9 +190,11 @@ module Docscribe
         # @param [Boolean] collapse_object_generics collapse Object generics flag
         # @return [String]
         def format_tuple(type, collapse_generics:, collapse_object_generics:)
-          "(#{type.types.map do |t|
-            to_yard(t, collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics)
-          end.join(', ')})"
+          members = type.types.map do |t|
+            to_yard(t, collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics,
+                       in_group: true)
+          end
+          "(#{members.join(', ')})"
         end
 
         # Format RBS top type as YARD `Object`.
@@ -248,7 +255,8 @@ module Docscribe
         # @return [String]
         def format_record(type, collapse_generics:, collapse_object_generics:)
           value_types = type.all_fields.values.map do |(ty, _)|
-            to_yard(ty, collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics)
+            to_yard(ty, collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics,
+                        in_group: true)
           end.uniq
           "Hash<Symbol, #{value_types.join(', ')}>"
         end
@@ -262,23 +270,27 @@ module Docscribe
         # @return [String]
         def format_intersection(type, collapse_generics:, collapse_object_generics:)
           type.types.map do |t|
-            to_yard(t, collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics)
+            to_yard(t, collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics,
+                       in_group: true)
           end.join(' & ')
         end
 
-        # Format an RBS Union type as a comma-separated list of YARD types.
+        # Format an RBS Union type as a list of YARD types.
+        #
+        # Top-level unions use `, ` — the only union syntax YARD understands. Inside a comma-separated
+        # group (generic args, tuple members) the comma is already a separator, so ` | ` is used there.
         #
         # @note module_function: defines #format_union (visibility: private)
         # @param [RBS::Types::Union] type the union type to format
         # @param [Boolean] collapse_generics whether to omit generic type arguments
         # @param [Boolean] collapse_object_generics collapse Object generics flag
+        # @param [Boolean] in_group whether the result lands inside a comma-separated group
         # @return [String]
-        def format_union(type, collapse_generics:, collapse_object_generics:)
-          type.types.map do |t|
+        def format_union(type, collapse_generics:, collapse_object_generics:, in_group: false)
+          types = type.types.map do |t|
             to_yard(t, collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics)
           end
-                    .uniq
-                    .join(', ')
+          types.uniq.join(in_group ? ' | ' : ', ')
         end
 
         # Format an RBS named type (class, interface, alias) with optional generic arguments.
@@ -314,7 +326,8 @@ module Docscribe
           return name if collapse_generics
 
           formatted = args.map do |a|
-            to_yard(a, collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics)
+            to_yard(a, collapse_generics: collapse_generics, collapse_object_generics: collapse_object_generics,
+                       in_group: true)
           end
           return name if collapse_object_generics && formatted.all? { |s| s == 'Object' }
 
