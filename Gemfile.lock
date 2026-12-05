@@ -15,6 +15,7 @@ GEM
     ffi (1.17.4)
     ffi (1.17.4-arm64-darwin)
     fileutils (1.8.0)
+    ice_age (0.2.2)
     io-console (0.8.2)
     irb-autosuggestions (0.2.1)
       reline
@@ -114,6 +115,7 @@ PLATFORMS
 
 DEPENDENCIES
   docscribe!
+  ice_age
   irb-autosuggestions
   rake
   rbs
@@ -135,6 +137,7 @@ CHECKSUMS
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
   ffi (1.17.4-arm64-darwin) sha256=19071aaf1419251b0a46852abf960e77330a3b334d13a4ab51d58b31a937001b
   fileutils (1.8.0) sha256=8c6b1df54e2540bdb2f39258f08af78853aa70bad52b4d394bbc6424593c6e02
+  ice_age (0.2.2) sha256=945b2ed04bbe9a34d12733984b36129d7919bf2b39fcd8b82e85253bd4d44a74
   io-console (0.8.2) sha256=d6e3ae7a7cc7574f4b8893b4fca2162e57a825b223a177b7afa236c5ef9814cc
   irb-autosuggestions (0.2.1) sha256=94e16088d25a8ae1f6649803e025dcade310f21c718dc9846c9bb3d2e469faae
   json (2.19.9) sha256=9b9025b7cdddafa38d316eca0b2358488e42d417045c1b90d216a9fefe46b79a
