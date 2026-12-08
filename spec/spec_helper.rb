@@ -37,4 +37,11 @@ RSpec.configure do |config|
   config.example_status_persistence_file_path = '.rspec_status'
   config.disable_monkey_patching!
   config.expect_with(:rspec) { |c| c.syntax = :expect }
+
+  # reset ENV after each example
+  config.around do |example|
+    env = ENV.to_h
+    example.run
+    ENV.replace(env)
+  end
 end
