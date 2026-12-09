@@ -222,7 +222,7 @@ module Docscribe
       # @param [String] code the Ruby source code string to parse and rewrite
       # @param [Hash<Symbol, Object>] options hash containing :config, :file, and :core_rbs_provider
       # @raise [Docscribe::ParseError]
-      # @return [Hash<Symbol, Docscribe::Config, String, Parser::Source::Buffer, Parser::AST::Node, Docscribe::Types::ProviderChain, nil, Docscribe::Types::RBS::Provider, nil>] rewrite environment with keys
+      # @return [Hash<Symbol, Docscribe::Config, String, Parser::Source::Buffer, Parser::AST::Node, Docscribe::Types::ProviderChain | nil, Docscribe::Types::RBS::Provider | nil>] rewrite environment with keys
       #   :config, :file, :buffer, :ast, :core_rbs_provider
       def setup_rewrite_env(code, options)
         config = options[:config] || Docscribe::Config.load
@@ -873,7 +873,7 @@ module Docscribe
       # @param [Docscribe::Types::ProviderChain, nil] signature_provider RBS signature provider
       # @param [Docscribe::Types::RBS::Provider, nil] core_rbs_provider optional externally-provided core RBS provider
       # @param [Docscribe::InlineRewriter::methodOverride, nil] method_override the raw override data
-      # @return [Hash<Symbol, Object>]
+      # @return [Hash<Symbol, ::Object>]
       def build_method_insertion_params(insertion, config, signature_provider, core_rbs_provider, method_override)
         override = extract_method_override!(method_override)
         effective = build_effective_params(insertion, config: config, signature_provider: signature_provider,
@@ -887,7 +887,7 @@ module Docscribe
       # @private
       # @param [Docscribe::InlineRewriter::Collector::Insertion] insertion the collected method insertion
       # @param [Hash] options keyword options
-      # @return [Hash<Symbol, Hash<String, String>, nil, String, nil, Array<Docscribe::Plugin::Tag>>]
+      # @return [Hash<Symbol, Hash<String, String> | nil, String | nil, Array<Docscribe::Plugin::Tag>>]
       def build_effective_params(insertion, **options)
         external_sig = resolve_external_signature(insertion, options[:signature_provider])
         param_types = resolve_param_types(insertion, external_sig, options[:config])
@@ -1126,7 +1126,7 @@ module Docscribe
       #
       # @private
       # @param [Hash<Symbol, Object>] options the full options hash to filter
-      # @return [Hash<Symbol, Object>]
+      # @return [Hash<Symbol, ::Object>]
       def filter_doc_params(options)
         options.reject { |k, _| %i[rewriter buffer insertion anchor_bol_range info changes file strategy].include?(k) }
       end
@@ -1176,7 +1176,7 @@ module Docscribe
       # @private
       # @param [Docscribe::InlineRewriter::docInfo] info parsed doc info from method_doc_comment_info
       # @param [Array<String>] missing_lines generated missing lines
-      # @return [Hash<Symbol, Object>] filter for existing entries
+      # @return [Hash<Symbol, ::Object>] filter for existing entries
       def filter_for_missing(info, missing_lines)
         filter = {} #: Hash[Symbol, untyped]
         doc_lines = Array(info[:doc_lines]) #: Array[String]
@@ -1283,7 +1283,7 @@ module Docscribe
 
       # @private
       # @param [Hash<Symbol, Object>] reason
-      # @return [Hash<Symbol, Object>]
+      # @return [Hash<Symbol, ::Object>]
       def extra_for_reason(reason)
         extra = (reason[:extra] || {}).dup
         extra[:source] = reason[:source] if reason[:source]
@@ -1362,7 +1362,7 @@ module Docscribe
       # @param [Docscribe::Config] config the active Docscribe::Config
       # @param [Docscribe::Types::ProviderChain, nil] signature_provider external RBS signature provider
       # @param [Parser::Source::Range] bol_range the beginning-of-line range for the attribute node
-      # @return [Hash<Symbol, Docscribe::InlineRewriter::Collector::AttrInsertion, Docscribe::Config, Docscribe::Types::ProviderChain, nil, Parser::Source::Range>] attr insertion params with keys
+      # @return [Hash<Symbol, Docscribe::InlineRewriter::Collector::AttrInsertion, Docscribe::Config, Docscribe::Types::ProviderChain | nil, Parser::Source::Range>] attr insertion params with keys
       #   :insertion, :config, :signature_provider, :bol_range
       def attr_insertion_params(insertion, config, signature_provider, bol_range)
         {

@@ -158,6 +158,33 @@ RSpec.describe Docscribe::Types::Yard do
       end
     end
 
+    context 'when parsing tuple with union members' do
+      let(:node) { parse('(String | nil, Parser::AST::Node | nil)') }
+
+      it 'parses unions inside the tuple', :aggregate_failures do
+        expect(node).to be_a(Docscribe::Types::Yard::Tuple)
+        expect(node.types.size).to eq(2)
+        expect(node.types).to all(be_a(Docscribe::Types::Yard::Union))
+      end
+    end
+
+    context 'when parsing tuple with an optional member' do
+      let(:node) { parse('(String?, Integer)') }
+
+      it 'keeps the member optional', :aggregate_failures do
+        expect(node.types.first).to be_a(Docscribe::Types::Yard::Optional)
+        expect(node.types.last).to have_attributes(name: 'Integer')
+      end
+    end
+
+    context 'when parsing tuple with unparsable content' do
+      let(:node) { parse('(String Integer)') }
+
+      it 'stops instead of looping forever' do
+        expect(node).to be_a(Docscribe::Types::Yard::Tuple)
+      end
+    end
+
     context 'when parsing intersection' do
       let(:node) { parse('String & Integer') }
 

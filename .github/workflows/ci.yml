@@ -12,15 +12,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check commit message matches version.rb
+      - name: Check subject matches version.rb
+        env:
+          # A fork PR is checked by its title: release branches are squash-merged
+          # with the title, so requiring the prefix there keeps the squash commit valid.
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          FROM_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
           VERSION=$(ruby -e "load 'lib/docscribe/version.rb'; puts Docscribe::VERSION")
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            SUBJECT=$(git show -s --pretty=%s "${{ github.event.pull_request.head.sha }}")
+            if [ "$FROM_FORK" = "true" ]; then
+              SUBJECT="$PR_TITLE"
+              WHAT="PR title"
+            else
+              SUBJECT=$(git show -s --pretty=%s "$PR_SHA")
+              WHAT="commit subject"
+            fi
             echo "version.rb: $VERSION"
-            echo "commit: $SUBJECT"
+            echo "$WHAT: $SUBJECT"
             if ! echo "$SUBJECT" | grep -Eq "^\[$VERSION\] "; then
-              echo "::error::Commit subject does not match [$VERSION] — got: $SUBJECT"
+              echo "::error::$WHAT does not match [$VERSION] — got: $SUBJECT. See CONTRIBUTING.md."
               exit 1
             fi
             exit 0

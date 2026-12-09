@@ -253,7 +253,7 @@ module Docscribe
       #
       # @note module_function: defines #assignment_name_and_value (visibility: private)
       # @param [Parser::AST::Node] node an assignment AST node (:lvasgn, :gvasgn, :ivasgn, :casgn, :op_asgn, :or_asgn)
-      # @return [(String, nil, Parser::AST::Node, nil)]
+      # @return [(String | nil, Parser::AST::Node | nil)]
       def assignment_name_and_value(node)
         return [nil, nil] unless node.is_a?(Parser::AST::Node)
 
@@ -270,7 +270,7 @@ module Docscribe
       #
       # @note module_function: defines #constant_name_and_value (visibility: private)
       # @param [Parser::AST::Node] node the `:casgn` AST node
-      # @return [(String, nil, Parser::AST::Node, nil)]
+      # @return [(String | nil, Parser::AST::Node | nil)]
       def constant_name_and_value(node)
         [node.children[0].to_s, node.children[2]]
       end
@@ -279,7 +279,7 @@ module Docscribe
       #
       # @note module_function: defines #compound_name_and_value (visibility: private)
       # @param [Parser::AST::Node] node the `:op_asgn` AST node
-      # @return [(String, nil, Parser::AST::Node, nil)]
+      # @return [(String | nil, Parser::AST::Node | nil)]
       def compound_name_and_value(node)
         [node.children[0].children.first.to_s, node.children[2]]
       end
@@ -291,7 +291,7 @@ module Docscribe
       #
       # @note module_function: defines #or_asgn_name_and_value (visibility: private)
       # @param [Parser::AST::Node] node the `:or_asgn` AST node
-      # @return [(String, nil, Parser::AST::Node, nil)]
+      # @return [(String | nil, Parser::AST::Node | nil)]
       def or_asgn_name_and_value(node)
         target = node.children[0]
         return [nil, nil] unless target.is_a?(Parser::AST::Node)
@@ -685,7 +685,7 @@ module Docscribe
       # @note module_function: defines #collect_rescue_branches (visibility: private)
       # @param [Parser::AST::Node] node the `:rescue` AST node
       # @param [Hash] opts additional keyword options forwarded to type inference
-      # @return [Array<String, nil>]
+      # @return [Array<String | nil>]
       def collect_rescue_branches(node, **opts)
         branches = [run_last_expr_type(node.children[0], **opts)]
         (node.children[1..] || []).each do |child|
@@ -916,7 +916,7 @@ module Docscribe
       # @param [Parser::AST::Node?] body block body node
       # @param [Array<String>] arg_names block parameter names
       # @param [Hash] opts additional keyword options forwarded to type inference
-      # @return [(String, nil, String, nil)] inferred key and value types, nil when unavailable
+      # @return [(String | nil, String | nil)] inferred key and value types, nil when unavailable
       def to_h_block_pair_types(body, arg_names, **opts)
         return [nil, nil] unless pair_literal?(body)
 

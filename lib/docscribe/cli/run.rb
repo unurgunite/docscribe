@@ -217,7 +217,7 @@ module Docscribe
         # @param [Docscribe::Server::Client] client
         # @param [String] path
         # @param [Docscribe::CLI::Formatters::opts] options
-        # @return [Hash<String, Object>, nil]
+        # @return [Hash<String, ::Object>, nil]
         def send_server_request(client, path, options)
           method_name = options[:mode] == :write ? :fix : :check
           strategy = options[:strategy].to_s
@@ -696,7 +696,7 @@ module Docscribe
         end
 
         # @param [Docscribe::CLI::Formatters::opts] options
-        # @return [Hash<String, Object>]
+        # @return [Hash<String, ::Object>]
         def extract_cli_overrides(options)
           overrides = options.slice(*CLI_OVERRIDE_KEYS)
           acc = {} #: Hash[String, untyped]

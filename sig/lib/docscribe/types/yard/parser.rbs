@@ -22,7 +22,9 @@ module Docscribe
         def parse_generic_arg: () -> node
         def parse_generic_args: () -> Array[node]
         def parse_tuple: () -> Tuple
+        def parse_tuple_types: (String) -> Array[node]
         def parse_tuple_element: () -> node
+        def with_optional: (node) -> node
         def parse_hash_map: () -> HashMap
         def parse_named_hash_map: () -> HashMap
         def parse_duck_type: () -> Duck

@@ -43,7 +43,7 @@ module Docscribe
         #
         # @param [Parser::AST::Node] _ast AST node to analyze
         # @param [Parser::Source::Buffer] _buffer source buffer
-        # @return [Array<Hash<Symbol, Object>>]
+        # @return [Array<Hash<Symbol, ::Object>>]
         def collect(_ast, _buffer)
           []
         end

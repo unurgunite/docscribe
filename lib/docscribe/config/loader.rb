@@ -26,7 +26,7 @@ module Docscribe
     # and calling {safe_load_compat}.
     #
     # @param [String] path file path
-    # @return [Hash<String, Object>]
+    # @return [Hash<String, ::Object>]
     def self.safe_load_file_compat(path)
       if YAML.respond_to?(:safe_load_file) # steep:ignore
         pclasses = [] #: Array[String]
@@ -45,7 +45,7 @@ module Docscribe
     # @param [String] yaml YAML document
     # @param [String?] filename optional filename for diagnostics
     # @raise [ArgumentError]
-    # @return [Hash<String, Object>]
+    # @return [Hash<String, ::Object>]
     # @return [Object] if ArgumentError
     def self.safe_load_compat(yaml, filename: nil)
       pclasses = [] #: Array[String]

@@ -1,43 +1,60 @@
 # Contributing
 
-Thank you for your interest in contributing to Docscribe!
+Thanks for looking at Docscribe. Bug reports and pull requests are both welcome.
 
-## How to contribute
-
-### Reporting bugs
+## Reporting bugs
 
 Open an issue with a minimal reproduction. Include:
-- Ruby version
-- Gem versions (docscribe, parser, rbs/sorbet if relevant)
+- Ruby version and docscribe version
 - Input code
 - Expected vs actual output
 
-### Suggesting features
+## Pull requests
 
-Open an issue describing the use case and desired behaviour.
+There are two ways in, depending on whether you have write access to this repository.
 
-### Pull requests
+### From a fork (no write access)
 
-1. Fork and create a branch from `master`.
-2. Run `bundle install` and ensure tests pass: `bundle exec rspec`.
-3. Run `bundle exec rubocop` — zero offenses required.
-4. If you change type providers, run `bundle exec steep check` (Ruby ≥ 3.2).
-5. Run `bundle exec docscribe lib -C docscribe.yml` to verify no doc drift.
-6. Open a PR targeting `master`.
+1. Fork, then create a branch from the current release branch (`v*.*.*`, not `master`).
+2. Make your change.
+3. Title the PR with the version prefix of that branch: `[1.7.1] Fix ENV leak in specs`.
+   The title matters: the branch is squash-merged with it, so it becomes the commit that lands.
+4. Target the release branch, not `master`.
+5. Check the boxes in the PR template.
 
-## Development setup
+CI checks the PR title instead of the commit subject for fork PRs, so your local
+commit message can be anything.
+
+### From a branch in this repository (maintainers)
+
+1. Branch from the release branch as `feature/<name>`.
+2. Prefix commit subjects with the version: `[1.7.1] Fix ENV leak in specs`.
+3. Target the release branch.
+
+Branches named `system/*` go straight to `master` instead, and are checked
+against conventional commits rather than the version prefix.
+
+## Pull request #124 was merged by hand
+
+`#124` came from a fork, was based on `master`, and its title and commit had no
+version prefix, so both gates rejected it while the code was fine. Its change
+landed as `[1.7.1] Reset ENV between examples` without the `ice_age` gem it
+proposed: eight lines in `spec/spec_helper.rb` do the same job.
+
+## Before opening the PR
 
 ```bash
-git clone <your-fork>
-cd docscribe
 bundle install
 bundle exec rspec
+bundle exec rubocop
 ```
 
-For RBS/steep work (requires Ruby ≥ 3.2):
+For type-related work (Ruby >= 3.2):
+
 ```bash
 bundle install --with rbs
 bundle exec steep check
+bundle exec docscribe lib -C docscribe.yml   # no doc drift
 ```
 
 ## Code conventions

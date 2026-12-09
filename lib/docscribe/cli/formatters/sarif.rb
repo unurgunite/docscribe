@@ -63,7 +63,7 @@ module Docscribe
         # @private
         # @param [Docscribe::CLI::Formatters::state] state
         # @param [Object] _format
-        # @return [Hash<String, Symbol, Object>]
+        # @return [Hash<String | Symbol, Object>]
         def build_sarif_document(state, _format)
           {
             '$schema' => SARIF_SCHEMA,

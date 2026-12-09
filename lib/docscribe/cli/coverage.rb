@@ -291,7 +291,7 @@ module Docscribe
         # @param [Integer] total
         # @param [Integer] documented
         # @param [Integer, Float] coverage
-        # @return [Hash<Symbol, Integer, Float>]
+        # @return [Hash<Symbol, Integer | Float>]
         def report_entry(total, documented, coverage)
           { total: total, documented: documented, coverage: coverage }
         end

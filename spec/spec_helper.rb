@@ -37,4 +37,14 @@ RSpec.configure do |config|
   config.example_status_persistence_file_path = '.rspec_status'
   config.disable_monkey_patching!
   config.expect_with(:rspec) { |c| c.syntax = :expect }
+
+  # Reset ENV after each example, so a spec can set a variable without saving
+  # and restoring it by hand. The snapshot is taken after before(:context) runs,
+  # so ENV set there is restored to itself and outlives the group: give such a
+  # group its own after(:context).
+  config.around do |example|
+    env = ENV.to_h
+    example.run
+    ENV.replace(env)
+  end
 end
